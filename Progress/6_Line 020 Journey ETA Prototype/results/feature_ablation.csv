@@ -1,0 +1,3 @@
+feature_set,validation_hop_mae_sec,validation_full_trip_mae_sec,validation_baseline_full_trip_mae_sec,feature_count
+compact_segment_time,21.437312882818905,535.7915062193714,914.3467764403352,8
+compact_plus_previous_hop,19.004225879565166,528.3446507615758,914.3467764403352,9

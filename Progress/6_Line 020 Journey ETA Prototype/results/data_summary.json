@@ -1,0 +1,41 @@
+{
+  "line_code": "020",
+  "itinerary_id": "2702",
+  "requested_date_range": [
+    "2017-01-01",
+    "2026-12-31"
+  ],
+  "service_dates_found": 562,
+  "rows_after_cleaning": 3022001,
+  "vehicles": 180,
+  "stops": 112,
+  "interpolated_share": 0.04765187039977816,
+  "travel_time_sec_median": 53.75,
+  "travel_time_sec_mean": 71.66329245092903,
+  "dwell_time_sec_min": 1.75,
+  "dwell_time_sec_median": 14.0,
+  "dwell_time_sec_max": 14.0,
+  "dwell_time_sec_unique": 802,
+  "split_dates": {
+    "train": [
+      "2018-06-23",
+      "2020-03-01",
+      393
+    ],
+    "validation": [
+      "2020-03-02",
+      "2020-06-11",
+      84
+    ],
+    "test": [
+      "2020-06-12",
+      "2024-06-09",
+      85
+    ]
+  },
+  "split_rows": {
+    "train": 2004922,
+    "validation": 498237,
+    "test": 518842
+  }
+}

@@ -3,7 +3,7 @@
 **Author:** Vishal Singh  
 **Date:** 12 October 2026  
 **Script:** [`build_full_dataset.py`](build_full_dataset.py) (~8 seconds runtime)  
-**Output Dataset:** `full_segment_features_5min.parquet` (118,386 samples, ~3.1 MB)  
+**Output Dataset:** `full_segment_features_5min.parquet` (118,386 samples, ~0.96 MB)
 **Sample Preview:** [`full_segment_features_sample.csv`](full_segment_features_sample.csv) (100 rows)
 
 ---
@@ -21,7 +21,7 @@ This provided our modeling team with a high-variance dataset capturing real-worl
 | File | Type | What It Does |
 | :--- | :--- | :--- |
 | **[`build_full_dataset.py`](build_full_dataset.py)** | Python Script | Automated extraction pipeline that reads raw tracking files, links stop geometry, extracts segment traversals, tags 5-minute bins, and exports Parquet/CSV files. |
-| **`full_segment_features_5min.parquet`** | Parquet (~3.1 MB) | The full-scale dataset containing **118,386 segment traversal runs** across 88 unique bus vehicles and 112 road links. |
+| **`full_segment_features_5min.parquet`** | Parquet (~0.96 MB) | The full-scale dataset containing **118,386 segment traversal runs** across 88 unique bus vehicles and 112 road links. |
 | **[`full_segment_features_sample.csv`](full_segment_features_sample.csv)** | CSV (~18 KB) | 100-row preview for quick visual inspection in Excel or VS Code. |
 
 ---

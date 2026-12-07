@@ -1,94 +1,47 @@
-# Milestone 5: Travel Time Baseline Models
+# Milestone 5: Travel-Time Baselines
 
-**Author:** Vishal Singh  
-**Notebook:** [`05_Baseline_Travel_Time_Models.ipynb`](05_Baseline_Travel_Time_Models.ipynb)  
-**Metrics Table:** [`results/metrics_comparison.csv`](results/metrics_comparison.csv)  
-**Diagnostic Charts:** [`results/baseline_model_diagnostics.png`](results/baseline_model_diagnostics.png)
+This milestone checks whether machine-learning models can predict bus travel time better than simple rules. It compares 11 methods: four simple baselines, six classical/statistical models, and one LSTM.
 
----
+## Data and evaluation
 
-## Why I built this milestone
+The notebook reads the first row group of the compiled Curitiba file, which represents one service day. It reconstructs 4,000 bus trips from that sample and splits them in time order: 2,800 for training, 600 for validation, and 600 for testing. The test set has 19,153 stop-to-stop hops.
 
-Before we build complex deep learning models (like Transformers or LSTMs), we have to answer an honest question:  
-**Does machine learning actually beat a simple historical average or a basic speed formula?**
+The saved result table is `results/metrics_comparison.csv`. It reports the metrics below. Lower MAE and RMSE mean smaller errors; R² is not a percentage-accuracy score.
 
-If a simple average lookup gives an error of 30 seconds, and a complex neural network gives an error of 35 seconds, then the neural network is useless. That is why I built this benchmark suite.
+| Method | Test MAE | Test RMSE |
+| --- | ---: | ---: |
+| Trip LSTM | 21.92 sec | 50.36 sec |
+| Random Forest | 24.78 sec | 45.32 sec |
+| Gradient Boosting (GBDT) | 27.02 sec | 48.96 sec |
+| Historical segment average | 33.72 sec | 54.26 sec |
+| Neural Network (ANN) | 33.90 sec | 54.29 sec |
+| RBF Support Vector Regression | 36.26 sec | 67.16 sec |
+| Kalman speed tracker | 39.11 sec | 67.48 sec |
+| Ridge regression | 43.20 sec | 73.21 sec |
+| Fixed-speed rule (18 km/h) | 47.19 sec | 100.56 sec |
+| Previous-hop persistence | 50.42 sec | 82.58 sec |
+| Overall median guess | 52.03 sec | 91.78 sec |
 
-In this updated version, I structured every bus trip as a **connected sequence of stops**:
+### Important limits
 
-$$\text{Trip}: \quad [\text{Stop 1}] \xrightarrow{\text{time}_1} [\text{Stop 2}] \xrightarrow{\text{time}_2} [\text{Stop 3}] \dots \xrightarrow{\text{time}_{N-1}} [\text{Stop } N]$$
+- These results come from one service day and a small trip sample. They are not full-network results.
+- The models use different inputs. Some also use the previous segment's **actual** travel time. That is only known after the bus has completed that segment, so it is not available when estimating from the start of a trip. These scores are not the same as a from-origin journey ETA.
+- Do not compare these scores directly with Milestones 6 or 7. Those milestones use different samples and evaluate different prediction tasks.
+- The notebook's saved output and the CSV disagree on the GBDT row: the CSV reports 27.02 sec MAE, while a saved notebook output reports 27.99 sec. Rerun the notebook and regenerate the CSV before quoting this number as a final result.
 
-This allows the models to see how long the bus took on the **previous stop** (`prev_travel_time_sec`), exactly how a real GPS tracker monitors a delayed bus.
+## Models and methods
 
----
+The simple baselines are a training-set median, a fixed-speed distance rule, a historical segment average, and previous-hop persistence. The other models are Ridge regression, a Kalman speed tracker, RBF-SVR, an ANN, Random Forest, GBDT, and a two-layer Trip LSTM.
 
-## What approaches did I test?
+The notebook also includes grouped cross-validation for several model settings and a test of whether including estimated dwell time changes the scores. The `dwell_time_sec` field in the compiled data is estimated; it does not measure actual passenger boarding. Some Milestone 5 models use it for comparison, so those scores should not be read as evidence that the final Milestone 6 or 7 models use dwell time. Those final models exclude it because the estimate is uncertain and the target is the observed time from one stop to the next.
 
-I tested three distinct tiers of approaches on the exact same unseen future bus trips:
+## Run the notebook
 
-1. **Non-ML Reference Baselines (Simple Heuristics):**
-   * *Overall Median Guess:* Always guessing 58 seconds (the training median travel time).
-   * *Physics Rule ($d / v$):* Distance divided by free-flow urban speed (18 km/h).
-   * *Bus Stop Historical Average:* Looking up what this road segment historically took in the past.
-   * *Trip Last-Stop Persistence:* Guessing that the next stop will take the same time as the stop right before it.
+Install the project requirements. If JupyterLab is not already installed, install it separately:
 
-2. **Linear & Non-Linear Classical ML Models (Sequence-Informed):**
-   * *Linear Classical ML:* Linear Regression (Ridge).
-   * *Non-Linear Classical ML:* Kalman Filter Speed Tracker, SVM (RBF SVR), Neural Network (ANN / MLP), Random Forest (30 trees, depth 12), and Gradient Boosted Decision Trees (GBDT).
-
-3. **Deep Sequence Model (PyTorch):**
-   * *Trip LSTM:* A 2-layer recurrent neural network with `StandardScaler` normalization and validation checkpointing that processes the entire trip as a 3D sequence tensor `[batch_size, seq_len, features]`.
-
----
-
-## The Results (Tested on 600 Future Trips / 19,153 Stop Segments)
-
-All models were evaluated strictly on future, unobserved bus trips in chronological order:
-
-| Model / Baseline | Category | MAE (sec) | RMSE (sec) | R² Score | Adjusted R² | Improvement over Guess |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Trip LSTM (Deep Sequence)** | Deep Sequence Model | **21.92s** | 50.36s | 0.7049 | 0.7048 | **+57.9%** |
-| **Random Forest** | Non-Linear Classical ML | **24.78s** | **45.32s** | **0.7137** | **0.7135** | **+52.4%** |
-| **Gradient Boosting (GBDT)** | Non-Linear Classical ML | **27.02s** | 48.96s | 0.6658 | 0.6657 | **+48.1%** |
-| **Bus Stop Historical Average** | Reference Baseline (Non-ML) | **33.72s** | 54.26s | 0.5896 | 0.5895 | +35.2% |
-| **Neural Network (ANN)** | Non-Linear Classical ML | **33.90s** | 54.29s | 0.5891 | 0.5889 | +34.8% |
-| **SVM (RBF SVR)** | Non-Linear Classical ML | **36.26s** | 67.16s | 0.3712 | 0.3709 | +30.3% |
-| **Kalman Filter Speed Tracker** | Non-Linear Classical ML | **39.11s** | 67.48s | 0.3651 | 0.3651 | +24.8% |
-| **Linear Regression** | Linear Classical ML | **43.20s** | 73.21s | 0.2527 | 0.2523 | +17.0% |
-| **Physics Rule ($d / v$)** | Reference Baseline (Non-ML) | **47.19s** | 100.56s | -0.4098 | -0.4099 | +9.3% |
-| **Trip Last-Stop Persistence** | Reference Baseline (Non-ML) | **50.42s** | 82.58s | 0.0494 | 0.0493 | +3.1% |
-| **Overall Median Guess** | Reference Baseline (Non-ML) | **52.03s** | 91.78s | -0.1743 | -0.1744 | 0.0% |
-
----
-
-## Cross-Validation, Tree Depth & Dwell-Time Ablation
-
-1. **Tree Depth & Overfitting Check (3-Fold `GroupKFold` CV):**
-   * **Random Forest:** `max_depth=4` underfits (Train MAE 30.14s, Test MAE 33.01s). `max_depth=12` gives the best Test MAE (**24.78s**), while `max_depth=16` overfits (Train MAE drops to 10.12s while Test MAE worsens to 25.24s).
-   * **GBDT:** `max_depth=8` improves Test MAE to **27.02s** compared to `max_depth=None` (27.99s).
-2. **Dwell-Time Ablation (With vs. Without `dwell_time_sec`):**
-   * **Linear Regression:** 43.20s $\to$ 44.62s (+1.42s without dwell time)
-   * **Random Forest:** 24.78s $\to$ 30.15s (+5.36s without dwell time)
-   * **GBDT:** 27.99s $\to$ 35.00s (+7.00s without dwell time)
-
----
-
-## What I learned from these experiments
-
-1. **Proper feature scaling unlocks Trip LSTM:**
-   * Scaling sequence features with `StandardScaler` and checkpointing on the validation set brought Trip LSTM from 33.51s down to **21.92s MAE** (+57.9% over median guessing), while **Random Forest** achieved the highest $R^2$ (**0.7137**, Adjusted $R^2$ **0.7135**).
-2. **Upstream delay information makes a massive difference:**
-   * Giving models the previous stop's actual travel time (`prev_travel_time_sec`) cut errors significantly. When a bus gets stuck at Stop 2, the downstream delay is carried forward.
-3. **Foundation for Milestone 6:**
-   * This directly motivates **Milestone 6**, where we use entity embeddings, causal Transformers, and Graph Neural Networks (GNN / DCRNN) on the full multi-day dataset.
-
----
-
-## How to run the notebook
-
-Open the notebook in your IDE (VS Code or JupyterLab):
 ```bash
-source .venv/bin/activate
+python -m pip install jupyterlab
 jupyter lab "Progress/5_Baseline Travel Time Models/05_Baseline_Travel_Time_Models.ipynb"
 ```
-Click **"Run All"** — it runs through the data preparation, trains all 10 models, and plots the diagnostic charts in under 15 seconds.
+
+Run the notebook cells in order. The compiled Curitiba dataset must already exist at the path described in the main project README.

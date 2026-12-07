@@ -29,6 +29,7 @@ ENV/
 *.ipynb
 !Code/04_Digital_Twin_Concise_EDA.ipynb
 !Progress/5_Baseline Travel Time Models/05_Baseline_Travel_Time_Models.ipynb
+!Progress/6_Line 020 Journey ETA Prototype/shared_model_comparison.ipynb
 
 # ── Environment / secrets ────────────────────────────────────────────
 .env
@@ -88,4 +89,16 @@ outputs/
 /results/
 figures/
 
-
+# ── Generated milestone data and fitted models ────────────────────────
+Progress/1_Dwell Time MWE & Prototype – 01 Oct 2026/data/*.parquet
+Progress/2_Segment Travel Times & Features – Oct 2026/*.parquet
+Progress/3_Full Scale Features & Preprocessing – Oct 2026/*.parquet
+Progress/4_Complete Dataset Preparation/*.parquet
+Progress/5_Baseline Travel Time Models/results/
+Progress/6_Line 020 Journey ETA Prototype/data/
+Progress/6_Line 020 Journey ETA Prototype/models/*.joblib
+Progress/6_Line 020 Journey ETA Prototype/results/test_hop_predictions.csv
+Progress/7_Full Network Curitiba ETA/data/*.parquet
+Progress/7_Full Network Curitiba ETA/models/*.joblib
+Progress/7_Full Network Curitiba ETA/baselines/test_predictions.parquet
+Progress/7_Full Network Curitiba ETA/results/test_predictions.parquet

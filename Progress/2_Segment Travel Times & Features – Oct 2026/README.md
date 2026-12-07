@@ -3,7 +3,7 @@
 **Author:** Vishal Singh  
 **Date:** 07 October 2026  
 **Script:** [`extract_segment_features.py`](extract_segment_features.py)  
-**Output Dataset:** `segment_features_5min.parquet` (549 runs, ~46 KB)  
+**Output Dataset:** `segment_features_5min.parquet` (549 runs, ~46 KB)
 **Sample Preview:** [`segment_features_sample.csv`](segment_features_sample.csv) (100 rows)
 
 ---
@@ -36,7 +36,7 @@ Here is the exact logic I implemented to create these road segment features:
 ### 1. Segment Validation Filter
 To ensure we only train on clean data, a segment traversal is kept only if:
 $$\Delta \text{seq} = 1, \quad 10.0\text{s} \le \Delta t \le 600.0\text{s}, \quad d_m > 0$$
-This automatically drops GPS transmission losses, depot turnarounds, or corrupted pings.
+This filters out rows that fail the checks. It may remove GPS gaps or corrupted records, but does not identify every depot turnaround by itself.
 
 ### 2. Net Moving Time vs Dwell Time
 Using the dwell time extracted in Milestone 1 ($11.9\text{s}$), we isolate pure road driving time:
@@ -56,6 +56,8 @@ $$\text{congestion\_index} = \frac{\text{observed travel time}}{\text{historical
 * An index of **$1.0$** means traffic is moving at normal historical speed.
 * An index of **$1.5$** means the bus is taking 50% longer than usual (traffic jam).
 * An index of **$0.8$** means free-flowing, faster-than-average traffic.
+
+This index uses the observed segment travel time, so it is only available after the trip. It is useful for describing past traffic, but must not be used as an input when predicting that same trip's travel time.
 
 ---
 

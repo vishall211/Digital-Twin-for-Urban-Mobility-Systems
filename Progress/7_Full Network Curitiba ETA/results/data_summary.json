@@ -1,0 +1,39 @@
+{
+  "source_rows": 525599854,
+  "row_groups": 1224,
+  "service_dates": 1224,
+  "lines": 369,
+  "routes": 1947,
+  "rows_seen_after_cleaning": {
+    "train": 355974099,
+    "validation": 57961133,
+    "test": 89925922
+  },
+  "reservoir_rows": {
+    "train": 1867759,
+    "validation": 459224,
+    "test": 499173
+  },
+  "date_ranges": {
+    "train": [
+      "2017-01-26",
+      "2019-07-30",
+      856
+    ],
+    "validation": [
+      "2019-08-01",
+      "2020-03-02",
+      184
+    ],
+    "test": [
+      "2020-03-03",
+      "2026-06-02",
+      184
+    ]
+  },
+  "reservoir_limit_per_line": {
+    "train": 6000,
+    "validation": 1500,
+    "test": 1500
+  }
+}

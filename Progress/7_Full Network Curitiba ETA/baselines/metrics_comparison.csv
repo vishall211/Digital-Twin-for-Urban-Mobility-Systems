@@ -1,0 +1,13 @@
+method,sample_count,mae_sec,rmse_sec,r2,train_rows,test_sampling
+Milestone 7 LightGBM (full prepared train),10000,28.961672992043862,59.58927451880076,0.6486407903664241,1867759,"fixed 10,000 future test hops; train_rows records each method fit volume"
+Milestone 7 LightGBM (matched volume),10000,29.80809371284208,60.964006961009794,0.6322419792547633,200000,"fixed 10,000 future test hops; train_rows records each method fit volume"
+Random Forest,10000,32.90942964620371,59.240457798517596,0.6527422416607191,200000,"fixed 10,000 future test hops; train_rows records each method fit volume"
+Gradient Boosting (GBDT),10000,34.595086427603,61.65467585671334,0.6238620241878408,200000,"fixed 10,000 future test hops; train_rows records each method fit volume"
+SVM (RBF kernel approximation),10000,34.80508187660666,68.14028493436518,0.5405661012085996,200000,"fixed 10,000 future test hops; train_rows records each method fit volume"
+Historical line/route/stop/time average,10000,36.3506962718301,68.05296069895248,0.5417429089235151,200000,"fixed 10,000 future test hops; train_rows records each method fit volume"
+Neural Network (ANN),10000,36.365193358531954,64.60424562880097,0.587012159753101,200000,"fixed 10,000 future test hops; train_rows records each method fit volume"
+Kalman Filter Speed Tracker,10000,38.12045509160162,75.91712878495792,0.42971139433578676,200000,"fixed 10,000 future test hops; train_rows records each method fit volume"
+Physics (18 km/h),10000,40.2731516,72.06061329705707,0.48617994245533647,0,"fixed 10,000 future test hops; train_rows records each method fit volume"
+Linear Regression (Ridge),10000,42.38099963674927,70.96174672089103,0.5017311475588275,200000,"fixed 10,000 future test hops; train_rows records each method fit volume"
+Last-hop persistence,10000,49.51264887681,92.50235207511953,0.15331727879273538,200000,"fixed 10,000 future test hops; train_rows records each method fit volume"
+Overall median baseline,10000,53.40218,106.2692298757265,-0.11745543460014751,200000,"fixed 10,000 future test hops; train_rows records each method fit volume"

@@ -14,7 +14,7 @@ In our team meeting on 28 September 2026, our mentor asked us to answer a fundam
 
 On 1 October 2026, I built and presented this working prototype to the team. It proved two important things:
 1. We can cleanly separate station dwell time from on-road driving time by placing a **30-meter stop zone** around each stop.
-2. Adding this dwell time reduced arrival prediction error from **29.5 seconds down to 25.2 seconds**, giving us a **+14.4% accuracy boost**.
+2. The prototype reports a reduction in arrival prediction error from **29.5 seconds to 25.2 seconds** (a **14.4% reduction**). This is an early, single-route demonstration result; the script's calculation uses one vehicle's trip and should not be treated as a network-wide accuracy result.
 
 ---
 
@@ -68,7 +68,9 @@ $$\min_{\mathbf{p}} \sum_{s=1}^S \left(\hat{t}_s - t_s^{\text{observed}}\right)^
 * **Accuracy Comparison:**
   * Baseline ETA error (without dwell time): **29.5 seconds**
   * Smart ETA error (with dwell time): **25.2 seconds**
-  * **Overall Improvement:** **+14.4%**
+  * **Reported error reduction:** **14.4%**
+
+These figures are the prototype's reported result. The script fits dwell and moving times to the observed trip, then evaluates predictions on segments from that same trip. It does not use a separate held-out test set, so the result is not an independent estimate of future accuracy.
 
 ---
 
@@ -77,4 +79,4 @@ $$\min_{\mathbf{p}} \sum_{s=1}^S \left(\hat{t}_s - t_s^{\text{observed}}\right)^
 The dwell time extracted here became a core building block for everything that followed:
 * **Milestone 2:** Passed as `dwell_time_sec = 11.9s` to separate pure road driving time: `net_moving_sec = travel_time - dwell_time`.
 * **Milestone 4 & Master Dataset:** Calibrated across different bus types (~10–12s for tube stations with level boarding vs ~18–22s for curbside cash boarding).
-* **Milestone 5:** Used as an explicit feature in our baseline machine learning models.
+* **Milestone 5:** Tested as an input feature in baseline models. Later ablation work showed that the dwell feature should be assessed carefully because it is estimated and may be nearly constant.

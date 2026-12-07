@@ -1,0 +1,4 @@
+run_id,actual_sec,baseline_sec,model_sec,complete_route,vehicle,service_date,hop_count,start_stop_seq,end_stop_seq,raw_model_sec,abs_error_sec,interpolated_hops,peak_hops,why_it_may_be_wrong
+2020-07-21_BB600_7,6687.0,8690.732305123123,8091.379470081145,True,BB600,2020-07-21,105,0,105,8091.379470081145,1404.379470081145,4,0,Trip contains interpolated GPS hops.
+2020-08-28_BB612_3,6384.54,8285.474706008257,7781.095846462064,True,BB612,2020-08-28,105,0,105,7781.095846462064,1396.5558464620644,14,0,Trip contains interpolated GPS hops.
+2020-07-24_DR114_7,6799.51,8710.088350158101,8137.536339634533,True,DR114,2020-07-24,105,0,105,8137.536339634533,1338.0263396345326,6,0,Trip contains interpolated GPS hops.

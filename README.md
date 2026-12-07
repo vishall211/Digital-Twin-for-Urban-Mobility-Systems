@@ -1,174 +1,84 @@
-# Digital Twin for Urban Mobility Systems (DTUMOS)
+# Digital Twin for Urban Mobility Systems
 
-**Author:** Vishal Singh  
-**Research Focus:** Predicting bus arrival times and stop dwell times using low-frequency GPS tracking and transit network digital twins.  
-**Primary Transit Network:** Curitiba, Brazil (World-famous Bus Rapid Transit network).
+This project explores bus travel-time prediction using historical transit data from Curitiba, Brazil. It builds models that estimate how long a bus takes to travel between stops, then combines those estimates to produce a journey ETA.
 
----
+**The current system is a research demonstration. It does not use live bus locations or live traffic.**
 
-## What this project is about
+## Project at a glance
 
-Most transit apps (like Google Maps or local city transit apps) estimate bus arrival times using a naive formula: distance divided by speed. But in real-world public transit, buses spend a huge portion of their journey stopped at stations for passengers to board and exit. 
+| Folder | What it contains |
+| --- | --- |
+| `Code/` | Scripts for downloading and preparing Curitiba data, an optional Delhi feed collector, and an EDA notebook. |
+| `Datasets/` | Local raw and processed data. Large data files are not included in Git. |
+| `Progress/` | Seven milestones, from early dwell-time experiments to the network-wide ETA prototype. |
+| `Minutes of Meeting/` | Project meeting notes. Review these for private team information before publishing publicly. |
+| `Presentations/` | Project presentation slides. |
+| `Reports/` | Project report files and drafts. Review private or administrative material before publishing. |
+| `Resources/` | Research notes and literature references. |
 
-In this project, I built an end-to-end Digital Twin framework that models:
-1. **Station Dwell Time:** The time a bus stays stopped at a station, calibrated by station design (raised tube stations vs street-level curbside stops).
-2. **Road Travel Time:** The time a bus spends driving between stops, broken down into 5-minute time-of-day slots and adjusted for real-time congestion.
+## Milestones
 
-By combining calibrated dwell physics with chronological sequence modeling, our models predict bus arrival times with significantly higher accuracy than traditional static schedules.
+1. **Dwell-time prototype:** tested a stop-zone method on one route. Its reported 14.4% error reduction is an early prototype result, not a network-wide result.
+2. **Segment features:** tested stop-to-stop links and five-minute time-of-day groups on a small sample.
+3. **Larger feature sample:** expanded the segment pipeline to more service days and vehicles.
+4. **Date-aware data preparation:** matched each day's bus tracking records to that day's route layout.
+5. **Model baselines:** compared simple rules, classical machine-learning models, and an LSTM on a small chronological sample. These scores are not directly comparable to later milestones.
+6. **Line 020 journey ETA:** built a passenger-facing prototype for line `020`, itinerary `2702`. On 2,216 held-out full trips, its sequential LightGBM estimate had 380.8 seconds MAE versus 727.6 seconds for the historical baseline.
+7. **Curitiba network ETA:** trained a shared LightGBM model using a representative sample from the full compiled history. On 499,173 held-out hops, it had 27.95 seconds MAE versus 34.46 seconds for the historical baseline.
 
----
+See [Progress/README.md](Progress/README.md) for the milestone summary and each milestone's README for details.
 
-## Complete Project Tree Structure
+## Data and setup
 
-Here is the full directory tree of the repository with exact file and folder names:
+The Curitiba source data is downloaded separately and is not stored in Git. The full compiled file is about 15 GB, so make sure you have enough disk space before building it.
 
-```
-Digital-Twin-for-Urban-Mobility-Systems/
-├── COMPLETE_DATASET_ANALYSIS.md        # Full 38-feature guide (18 raw vs 20 engineered features)
-├── Curitiba_Dataset_Change_Log.md      # Work log and dataset reorganization history
-├── README.md                           # Main project documentation (you are here)
-├── demo.ipynb                          # PyTorch deep sequence models (LSTM, Transformer, TCN, MLP)
-├── requirements.txt                    # Python package dependencies
-├── credentials_template.py             # Template for API keys (e.g. Delhi transit feed)
-│
-├── Code/                               # Master data pipelines and exploratory notebooks
-│   ├── 01_Raw_Dataset – Curitiba Bus Linear Interpolation.py # Partitions raw Hugging Face data by date
-│   ├── 02_Raw_Dataset – Delhi Bus Data_RealTime.py          # Real-time GTFS-RT client for Delhi transit
-│   ├── 03_Complete_Compiled_Curitibia Bus Data.py           # Master compiler: builds 38-feature Parquet
-│   ├── 03_EDA on Sample Data.ipynb                          # Preliminary sample data exploration
-│   ├── 04_Digital_Twin_Concise_EDA.ipynb                    # Focused EDA notebook with 10 diagnostic figures
-│   └── README.md                                            # Code inventory and compiler documentation
-│
-├── Datasets/                           # Local datasets directory (git-ignored)
-│   ├── CuritibaResearch_Bus-linear-interpolation/ # Raw download from Hugging Face (4.97 GB, 3,830 files)
-│   │   ├── bus_tracking/               # 1,224 daily Parquet files (GPS stop arrival pings)
-│   │   ├── bus_lines/                  # 1,303 daily Parquet files (routes, categories, bus colors)
-│   │   └── bus_itineraries/            # 1,303 daily Parquet files (stop coordinates, road distances)
-│   ├── Processed/
-│   │   └── Final_Complete_Curitiba_Compiled/
-│   │       ├── curitiba_complete_features.parquet     # Master compiled file (14.68 GB, 525.6M rows, 38 cols)
-│   │       └── curitiba_complete_features_sample.csv  # 1,000-row CSV preview
-│   └── Delhi Bus Transit Data/         # Sample Delhi GTFS-RT ingestion files
-│
-├── Progress/                           # Sprint milestones and historical deliverables
-│   ├── 1_Dwell Time MWE & Prototype – 01 Oct 2026/
-│   │   ├── simple_mwe.py               # Working dwell extraction script (~1s runtime)
-│   │   ├── prototype.html              # Interactive browser simulation of dwell physics
-│   │   ├── FLOWCHART.md                # 4-step algorithm flowchart
-│   │   ├── README.md                   # Milestone 1 findings (+14.4% accuracy boost)
-│   │   └── data/                       # Sample Route 021 data for standalone testing
-│   ├── 2_Segment Travel Times & Features – Oct 2026/
-│   │   ├── extract_segment_features.py # 5-minute road link feature extractor
-│   │   ├── segment_features_5min.parquet # Prototype link dataset (~549 runs)
-│   │   ├── segment_features_sample.csv # 100-row preview
-│   │   └── README.md                   # Explanation of 5-minute bins and congestion index
-│   ├── 3_Full Scale Features & Preprocessing – Oct 2026/
-│   │   ├── build_full_dataset.py       # Full-scale extraction pipeline across 88 buses
-│   │   ├── full_segment_features_5min.parquet # 118,386 traversal samples (~3.1 MB)
-│   │   ├── full_segment_features_sample.csv   # 100-row preview
-│   │   └── README.md                   # Dataset analytics and traffic peak breakdowns
-│   ├── 4_Complete Dataset Preparation/
-│   │   ├── build_2020_complete_dataset.py     # Date-aware 2020 pipeline script (1,042 lines)
-│   │   ├── date_aware_segment_features_sample.csv # 100-row preview
-│   │   └── README.md                   # Date-matching logic to eliminate route drift
-│   ├── 5_Baseline Travel Time Models/
-│   │   ├── 05_Baseline_Travel_Time_Models.ipynb # Complete executed notebook (10 models)
-│   │   ├── README.md                   # Scoreboard & insights (GBDT 21.1s MAE)
-│   │   └── results/
-│   │       ├── baseline_model_diagnostics.png # 3-panel visual error charts
-│   │       └── metrics_comparison.csv  # Official comparison numbers
-│   └── README.md                       # High-level summary of all sprint milestones
-│
-├── Minutes of Meeting/                 # Weekly team meeting agendas and mentor feedback
-│   ├── 17 Sep 2026.md
-│   ├── 21 Sep 2026.md
-│   ├── 24 Sep 2026.md
-│   ├── 24 Sep 2026 – How to find dwell time.md
-│   ├── 28 Sep 2026.md
-│   ├── 01 Oct 2026.md
-│   ├── 05 Oct 2026.md
-│   ├── 08 Oct 2026.md
-│   ├── 12 Oct 2026.md
-│   ├── 19 Nov 2026.md
-│   └── 23 Nov 2026.md
-│
-├── Presentations/                      # Slide decks prepared for project reviews
-│   └── Digital Twin – First Presentation (Literature Review).pptx
-│
-└── Resources/                          # Literature reviews, research papers, and Notion notes
-```
+From the project folder, create an environment and install the packages:
 
----
-
-## Detailed Directory Breakdown
-
-Here is what each major folder in the project contains and why it exists:
-
-### 1. `Progress/` (Milestones & Sprint Deliverables)
-This folder documents how our system evolved sprint by sprint:
-* **Milestone 1:** Proved that separating dwell time (passenger boarding) from moving time improves next-stop arrival accuracy by **+14.4%**.
-* **Milestone 2:** Cut bus routes into stop-to-stop links and discretized the 24-hour day into **288 five-minute time slots**.
-* **Milestone 3:** Scaled the pipeline to process 118,386 segment samples across 88 vehicles.
-* **Milestone 4:** Solved "route drift" across multi-year data by pairing tracking dates with identical-date route layouts.
-* **Milestone 5:** Built the sequence-aware baseline model suite (11 models, including Linear/Non-Linear Classical ML and PyTorch Trip LSTM), where **Trip LSTM achieved 21.92s MAE** (+57.9%) and **Random Forest achieved 24.78s MAE** (RMSE 45.32s, Adjusted $R^2 = 0.7135$), alongside 3-fold `GroupKFold` tree-depth tuning and a dwell-time ablation.
-* **Milestone 6 (In Progress):** Preparing the Curitiba stop-segment graph structure for **Graph Neural Networks (GNN)** and **DCRNN** benchmarking against classical baselines (Random Forest, GBDT) using MAE, RMSE, and Adjusted $R^2$.
-
-### 2. `Code/` (Production Scripts & EDA)
-Houses the standalone engineering scripts that prepare data for the entire team:
-* `01_Raw_Dataset – Curitiba Bus Linear Interpolation.py`: Organizes raw Parquet files by date.
-* `02_Raw_Dataset – Delhi Bus Data_RealTime.py`: Ingestion client for live Delhi GTFS-RT transit feeds.
-* `03_Complete_Compiled_Curitibia Bus Data.py`: Our master compiler that streams 1,224 dates into our single 14.68 GB Parquet file.
-* `04_Digital_Twin_Concise_EDA.ipynb`: Exploratory data analysis notebook with 10 diagnostic figures.
-
-### 3. `Datasets/` (Data Store - Git Ignored)
-Contains all local data files:
-* **Raw Hugging Face Data (`CuritibaResearch_Bus-linear-interpolation/`):** 4.97 GB across 3 tables (`bus_tracking`, `bus_lines`, `bus_itineraries`).
-* **Master Compiled File (`Processed/Final_Complete_Curitiba_Compiled/`):** `curitiba_complete_features.parquet` (**14.68 GB**, **525,599,854 rows**, 38 features).
-* **Delhi Transit Snapshots (`Delhi Bus Transit Data/`):** Sample real-time GTFS-RT CSV snapshots.
-
-### 4. `Minutes of Meeting/` & `Presentations/`
-* Contains meeting minutes from our weekly discussions with our mentor from September through November 2026.
-* Contains our formal review slide deck ([`Presentations/Digital Twin – First Presentation (Literature Review).pptx`](Presentations/Digital%20Twin%20%E2%80%93%20First%20Presentation%20%28Literature%20Review%29.pptx)).
-
----
-
-## Quick Start & Setup
-
-### 1. Set up your Python environment
 ```bash
-# Clone the repository and enter the directory
-git clone https://github.com/vishall211/Digital-Twin-for-Urban-Mobility-Systems.git
-cd "Digital-Twin-for-Urban-Mobility-Systems"
-
-# Set up and activate virtual environment
 python3 -m venv .venv
 source .venv/bin/activate
-
-# Install dependencies
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-### 2. How to safely load the master dataset
-Because the master compiled file is 14.68 GB, loading the whole file at once with `pandas.read_parquet()` will consume ~50 GB of RAM. Always stream row groups using `pyarrow.parquet.ParquetFile`:
+Download and organize the public Curitiba dataset, then build the compiled file:
 
-```python
-import pyarrow.parquet as pq
-
-# Open the file handle
-file_path = "Datasets/Processed/Final_Complete_Curitiba_Compiled/curitiba_complete_features.parquet"
-pf = pq.ParquetFile(file_path)
-
-# Load 1 full day of operations into memory in ~0.5s (~120 MB RAM):
-cols = ['departure_time', 'vehicle', 'line_code', 'distance_m', 'dwell_time_sec', 'travel_time_sec']
-df_day = pf.read_row_group(0, columns=cols).to_pandas()
-
-print(f"Loaded {len(df_day):,} records for {df_day['departure_time'].iloc[0].strftime('%Y-%m-%d')}")
-print(df_day.head())
-```
-
-### 3. Run the Milestone 5 Baseline Models
-To see the official benchmark comparison (with Adjusted $R^2$, tree-depth CV, and dwell-time ablation across 11 models):
 ```bash
-jupyter lab "Progress/5_Baseline Travel Time Models/05_Baseline_Travel_Time_Models.ipynb"
+.venv/bin/python "Code/01_Raw_Dataset – Curitiba Bus Linear Interpolation.py"
+.venv/bin/python "Code/03_Complete_Compiled_Curitibia Bus Data.py"
 ```
-Click **"Run All"** — it executes through all 11 models (baselines, linear/non-linear classical ML, and PyTorch Trip LSTM) in under 20 seconds.
+
+The download is several gigabytes. The compiler writes the master file to:
+
+```text
+Datasets/Processed/Final_Complete_Curitiba_Compiled/curitiba_complete_features.parquet
+```
+
+It processes the data in chunks. Do not try to load the entire compiled file into memory at once.
+
+## Run Milestone 7
+
+On macOS, double-click `Progress/7_Full Network Curitiba ETA/Run Milestone 7.command` and choose:
+
+- **1** to train and evaluate with prepared samples. If they are missing, it prepares them from the compiled file.
+- **2** to rebuild the samples from the full source, then train and evaluate. This scans the large source file again.
+- **3** to open the journey ETA GUI. The model and prepared route data must exist first.
+
+The GUI lets you choose a named bus route, direction, boarding stop, destination, date, and time. After estimating, it shows an animated route preview and a stop-by-stop table. The animation is illustrative; it is not live GPS.
+
+More details, limitations, and benchmark results are in [the Milestone 7 README](Progress/7_Full%20Network%20Curitiba%20ETA/README.md).
+
+## Run Milestone 6
+
+Milestone 6 is a separate prototype for line `020`, itinerary `2702`. Its data and models must be prepared first. See [the Milestone 6 README](Progress/6_Line%20020%20Journey%20ETA%20Prototype/README.md) for setup and launch instructions.
+
+## Delhi data
+
+The Delhi GTFS-RT collector is optional and separate from the Curitiba ETA workflow. It needs a Delhi Open Transit Data API key. Keep the real key in the local, Git-ignored `credentials.py` file or the `DELHI_API_KEY` environment variable. Use `credentials_template.py` as a placeholder; never commit a real key.
+
+## Results and limitations
+
+The model target is historical travel time from one stop to the next. Journey estimates are built by adding predicted hop times. Milestone 7 scans the complete source but trains on a representative sample of eligible rows, not every row. The Milestone 7 README explains the sample sizes and test split.
+
+The compiled dataset includes an estimated `dwell_time_sec` field, but the final Milestone 6 and 7 ETA models do not use it as an input. In Milestone 6 it was mostly constant and was only a heuristic, not a measured passenger boarding time. The final models predict the observed stop-to-stop travel time directly, so subtracting an uncertain dwell estimate could add error. Milestone 1 tested a separate dwell-time method; that early result does not mean dwell time is part of the current ETA models.
+
+Accuracy varies by route and data coverage. Results are historical evaluations and do not guarantee future or live traffic performance. Do not compare scores across milestones unless they use the same data, split, target, and evaluation method.

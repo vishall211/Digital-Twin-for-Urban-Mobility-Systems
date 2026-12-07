@@ -44,7 +44,7 @@ Bus colors in Curitiba reflect right-of-way priority:
 | Deliverable | Location | Size / Rows | Description |
 | :--- | :--- | :---: | :--- |
 | **2020 Baseline Dataset** | `Datasets/Processed/2020_Baseline/2020_complete_segment_features.parquet` | 97.9 MB (15.15M rows) | Full calendar year 2020 for lines 020 and 021, used for initial baseline testing. |
-| **Master Unified Dataset** | `Datasets/Processed/Final_Complete_Curitiba_Compiled/curitiba_complete_features.parquet` | **14.68 GB** (**525.6M rows**) | Complete multi-year dataset across all 295 bus lines and all 1,224 operational days (38 features). |
+| **Master Unified Dataset** | `Datasets/Processed/Final_Complete_Curitiba_Compiled/curitiba_complete_features.parquet` | **14.68 GB** (**525.6M rows**) | Multi-year dataset with date-aware route layouts across 1,224 operational days (38 features). The number of line codes varies by date and across the full history. |
 | **Dataset Analysis Guide** | [`COMPLETE_DATASET_ANALYSIS.md`](../../COMPLETE_DATASET_ANALYSIS.md) | Markdown | Complete plain-English breakdown of all 38 columns (raw vs engineered). |
 
 ---

@@ -2,8 +2,8 @@
 
 **Author:** Vishal Singh  
 **Project:** Digital Twin for Urban Mobility Systems  
-**Master Dataset File:** [`Datasets/Processed/Final_Complete_Curitiba_Compiled/curitiba_complete_features.parquet`](file:///Users/vishalsingh/Desktop/Projects%202026/Digital%20Twin%20for%20Urban%20Mobility%20Systems/Datasets/Processed/Final_Complete_Curitiba_Compiled/curitiba_complete_features.parquet)  
-**Raw Data Directory:** [`Datasets/CuritibaResearch_Bus-linear-interpolation/`](file:///Users/vishalsingh/Desktop/Projects%202026/Digital%20Twin%20for%20Urban%20Mobility%20Systems/Datasets/CuritibaResearch_Bus-linear-interpolation/)
+**Master Dataset File (created locally; not included in Git):** `Datasets/Processed/Final_Complete_Curitiba_Compiled/curitiba_complete_features.parquet`
+**Raw Data Directory (downloaded locally; not included in Git):** `Datasets/CuritibaResearch_Bus-linear-interpolation/`
 
 ---
 
