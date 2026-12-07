@@ -24,13 +24,6 @@ venv/
 env/
 ENV/
 
-# ── Jupyter / IPython ────────────────────────────────────────────────
-.ipynb_checkpoints/
-*.ipynb
-!Code/04_Digital_Twin_Concise_EDA.ipynb
-!Progress/5_Baseline Travel Time Models/05_Baseline_Travel_Time_Models.ipynb
-!Progress/6_Line 020 Journey ETA Prototype/shared_model_comparison.ipynb
-
 # ── Environment / secrets ────────────────────────────────────────────
 .env
 .env.*
