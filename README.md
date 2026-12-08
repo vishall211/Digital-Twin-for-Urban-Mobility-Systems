@@ -14,7 +14,7 @@ This project explores bus travel-time prediction using historical transit data f
 | `Minutes of Meeting/` | Project meeting notes. Review these for private team information before publishing publicly. |
 | `Presentations/` | Project presentation slides. |
 | `Reports/` | Project report files and drafts. Review private or administrative material before publishing. |
-| `Resources/` | Research notes and literature references. |
+| `Resources/` | Research notes and literature references. See the [research resource index](Resources/README.md). |
 
 ## Milestones
 
