@@ -13,7 +13,7 @@ This project explores bus travel-time prediction using historical transit data f
 | `Progress/` | Seven milestones, from early dwell-time experiments to the network-wide ETA prototype. |
 | `Minutes of Meeting/` | Project meeting notes. Review these for private team information before publishing publicly. |
 | `Presentations/` | Project presentation slides. |
-| `Reports/` | Project report files and drafts. Review private or administrative material before publishing. |
+| `Reports/` | Internship project report. See the [reports index](Reports/README.md). Private administrative forms are kept out of Git. |
 | `Resources/` | Research notes and literature references. See the [research resource index](Resources/README.md). |
 
 ## Milestones

@@ -83,6 +83,7 @@ outputs/
 figures/
 
 # ── Generated milestone data and fitted models ────────────────────────
+Reports/Anti-plagiarism Undertaking.pdf
 Progress/1_Dwell Time MWE & Prototype – 01 Oct 2026/data/*.parquet
 Progress/2_Segment Travel Times & Features – Oct 2026/*.parquet
 Progress/3_Full Scale Features & Preprocessing – Oct 2026/*.parquet
