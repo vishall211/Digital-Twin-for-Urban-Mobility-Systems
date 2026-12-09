@@ -35,7 +35,10 @@ if not api_key or "PASTE" in api_key:
     print("Please copy credentials_template.py to credentials.py and add your API key.")
     sys.exit(1)
 
-url = f"https://otd.delhi.gov.in/api/realtime/VehiclePositions.pb?key={api_key}"
+url = (
+    "https://dts-backend.transportstack.in/api/dataset/otd/get-file"
+    "?agency=delhi-buses&category=realtime_gtfs&filename=VehiclePositions.pb"
+)
 
 folder = os.path.join(project, "Datasets", "Delhi Bus Transit Data")
 os.makedirs(folder, exist_ok=True)
@@ -44,7 +47,11 @@ os.makedirs(folder, exist_ok=True)
 # Download the data
 print("Downloading Delhi bus data...")
 
-response = requests.get(url, timeout=30)
+response = requests.get(
+    url,
+    headers={"x-api-key": api_key},
+    timeout=(15, 90),
+)
 if response.status_code != 200:
     print("API Error:", response.status_code)
     print(response.text)
